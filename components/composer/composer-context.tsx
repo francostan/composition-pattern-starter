@@ -18,12 +18,14 @@ export interface ComposerActions {
   addAttachment: (file: File) => void;
   removeAttachment: (index: number) => void;
   clear: () => void;
+  formAction?: (formData: FormData) => void;
 }
 
 export interface ComposerMeta {
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   maxLength: number;
   allowedFileTypes: string[];
+  formState?: any;
 }
 
 export interface ComposerContextValue {

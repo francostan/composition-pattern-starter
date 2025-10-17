@@ -6,8 +6,7 @@ export function ConsoleTips() {
   const [show, setShow] = useState(true);
 
   useEffect(() => {
-    // Auto-hide after 8 seconds
-    const timer = setTimeout(() => setShow(false), 8000);
+    const timer = setTimeout(() => setShow(false), 3000);
     return () => clearTimeout(timer);
   }, []);
 

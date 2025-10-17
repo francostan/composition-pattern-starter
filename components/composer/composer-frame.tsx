@@ -3,6 +3,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * ComposerFrame - Container layout for composer
+ * 
+ * Re-render behavior:
+ * - ❌ NEVER re-renders (doesn't consume context)
+ * - Pure presentational component
+ * - Only re-renders when children prop changes from parent
+ * - Perfect example: Container components don't need context
+ */
 export function ComposerFrame({
   children,
   className,
@@ -10,10 +19,11 @@ export function ComposerFrame({
   children: ReactNode;
   className?: string;
 }) {
+  // No context usage - this is a pure container
   return (
     <div
       className={cn(
-        "rounded-lg border bg-card text-card-foreground shadow-sm flex flex-col gap-4 p-4",
+        "border border-gray-200 bg-white p-8 space-y-6 rounded-lg",
         className,
       )}
     >

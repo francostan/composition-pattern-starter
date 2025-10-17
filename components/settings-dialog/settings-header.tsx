@@ -16,9 +16,11 @@ export function SettingsHeader({
   description = "Manage your account settings and preferences.",
 }: SettingsHeaderProps) {
   return (
-    <DialogHeader>
-      <DialogTitle>{title}</DialogTitle>
-      {description && <DialogDescription>{description}</DialogDescription>}
-    </DialogHeader>
+    <div className="mb-8">
+      <h2 className="text-2xl font-light mb-2">{title}</h2>
+      {description && (
+        <p className="text-sm text-gray-600 leading-[1.8]">{description}</p>
+      )}
+    </div>
   );
 }

@@ -1,34 +1,53 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useActionState } from "react";
 import { logger } from "@/lib/educational-logger";
 import { ComposerContext, type ComposerState } from "./composer-context";
+import { sendMessageAction } from "@/lib/actions/composer";
 
 interface ComposerProviderProps {
   children: ReactNode;
+  initialDraft?: {
+    content: string;
+    attachments: string[];
+  };
   onSubmit?: (data: {
     message: string;
     attachments: File[];
   }) => void | Promise<void>;
-  initialState?: Partial<ComposerState>;
 }
 
 export function ComposerProvider({
   children,
+  initialDraft = { content: "", attachments: [] },
   onSubmit,
-  initialState = {},
 }: ComposerProviderProps) {
+  // Simple state initialization from server prop
   const [state, setState] = useState<ComposerState>({
-    input: "",
+    input: initialDraft.content,
     attachments: [],
     isSubmitting: false,
-    ...initialState,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  // useActionState for form submission
+  const [formState, formAction, isPending] = useActionState(
+    async (prevState: unknown, formData: FormData) => {
+      logger.serverAction('sendMessageAction', { content: state.input });
+      const result = await sendMessageAction(formData);
+      if (result.success) {
+        setState({ input: '', attachments: [], isSubmitting: false });
+      }
+      return result;
+    },
+    null
+  );
+
   // Log component mount - show LEGO blocks
   useEffect(() => {
+    logger.clientBoundary("Composer.Provider", "Initialized with server draft");
     logger.patternInfo("Composer", [
       "Provider → Context provider with state management",
       "Frame → Container with card styling",
@@ -69,28 +88,29 @@ export function ComposerProvider({
     logger.actionTriggered(
       "Composer",
       "submit()",
-      "Actions are functions in context that modify state or trigger side effects",
+      "Submitting via Server Action with useActionState",
     );
 
-    update({ isSubmitting: true });
-
-    try {
-      await onSubmit?.({
-        message: state.input,
-        attachments: state.attachments,
-      });
-
-      logger.success("Message submitted!", {
-        message: state.input,
-        attachments: `${state.attachments.length} file(s)`,
-      });
-
-      setState({ input: "", attachments: [], isSubmitting: false });
-
-      console.log("%c💡 State reset after successful submit", "color: #f59e0b");
-    } catch (error) {
-      update({ isSubmitting: false });
-      console.error("❌ Failed to submit:", error);
+    // If custom onSubmit provided, use it
+    if (onSubmit) {
+      update({ isSubmitting: true });
+      try {
+        await onSubmit({
+          message: state.input,
+          attachments: state.attachments,
+        });
+        logger.success("Message submitted!", {
+          message: state.input,
+          attachments: `${state.attachments.length} file(s)`,
+        });
+        setState({ input: "", attachments: [], isSubmitting: false });
+      } catch (error) {
+        update({ isSubmitting: false });
+        console.error("❌ Failed to submit:", error);
+      }
+    } else {
+      // Use server action via form submission
+      logger.actionTriggered("Composer", "submit()", "Using Server Action");
     }
   };
 
@@ -124,12 +144,23 @@ export function ComposerProvider({
   };
 
   const value = {
-    state,
-    actions: { update, submit, addAttachment, removeAttachment, clear },
+    state: {
+      ...state,
+      isSubmitting: isPending || state.isSubmitting,
+    },
+    actions: {
+      update,
+      submit,
+      addAttachment,
+      removeAttachment,
+      clear,
+      formAction // Expose form action for Server Components
+    },
     meta: {
       inputRef,
       maxLength: 5000,
       allowedFileTypes: ["image/*", "application/pdf"],
+      formState,
     },
   };
 

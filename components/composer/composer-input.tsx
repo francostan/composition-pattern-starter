@@ -3,12 +3,21 @@
 import { cn } from "@/lib/utils";
 import { useComposer } from "./composer-context";
 
+/**
+ * ComposerInput - Text input area
+ * 
+ * Re-render behavior:
+ * - ✅ Re-renders when state.input changes (controlled input)
+ * - ✅ Re-renders when state.isSubmitting changes (disabled state)
+ * - Uses state + actions + meta
+ * - This MUST re-render for controlled input to work
+ */
 export function ComposerInput({
   placeholder = "Type a message…",
 }: {
   placeholder?: string;
 }) {
-  const { state, actions, meta } = useComposer();
+  const { state, actions, meta } = useComposer(); // All needed for controlled input
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -25,14 +34,9 @@ export function ComposerInput({
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
       maxLength={meta.maxLength}
-      rows={3}
+      rows={4}
       disabled={state.isSubmitting}
-      className={cn(
-        "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2",
-        "text-sm ring-offset-background placeholder:text-muted-foreground",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-50 resize-none",
-      )}
+      className="min-h-[120px] w-full bg-transparent border border-gray-200 px-4 py-3 text-sm resize-none placeholder:text-gray-400 text-gray-900 leading-[1.8] focus:outline-none focus:border-gray-900 transition-colors disabled:opacity-40 rounded-md"
       style={{ fontSize: "16px" }}
     />
   );

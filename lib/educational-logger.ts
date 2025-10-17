@@ -183,6 +183,20 @@ class EducationalLogger {
     console.log("%c  • Comparison: /comparison", "color: #6b7280");
     console.log("");
     console.log(
+      "%c⚡ React 19 Features:",
+      "color: #61dafb; font-weight: bold; font-size: 13px",
+    );
+    console.log("%c  • useOptimistic() - Instant UI updates", "color: #6b7280");
+    console.log(
+      "%c  • useActionState() - Better form handling",
+      "color: #6b7280",
+    );
+    console.log(
+      "%c  • React Compiler - Auto-optimization enabled",
+      "color: #6b7280",
+    );
+    console.log("");
+    console.log(
       "%c👇 Interact with components below and watch what happens!",
       "color: #8b5cf6; font-size: 14px; font-weight: bold",
     );
@@ -198,6 +212,49 @@ class EducationalLogger {
       console.log("%cData:", this.styles.muted);
       console.log(data);
     }
+    console.groupEnd();
+  }
+
+  // NEW: Server/Client boundary markers
+  serverBoundary(component: string, operation: string, data?: unknown) {
+    console.group(
+      "%c🖥️ SERVER COMPONENT",
+      "background: #10b981; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold",
+    );
+    console.log(`Component: ${component}`);
+    console.log(`Operation: ${operation}`);
+    if (data) console.log("Data:", data);
+    console.groupEnd();
+  }
+
+  clientBoundary(component: string, operation: string) {
+    console.log(
+      "%c⚛️ CLIENT COMPONENT",
+      "background: #3b82f6; color: white; padding: 2px 8px; border-radius: 3px",
+      `${component} - ${operation}`,
+    );
+  }
+
+  serverAction(action: string, data?: unknown) {
+    console.group(
+      "%c⚡ SERVER ACTION",
+      "background: #8b5cf6; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold",
+    );
+    console.log(`Action: ${action}`);
+    if (data) console.log("Input:", data);
+    console.groupEnd();
+  }
+
+
+
+  optimisticUpdate(component: string, operation: string, tempData: unknown) {
+    console.group(
+      "%c⚡ OPTIMISTIC UPDATE",
+      "background: #ec4899; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold",
+    );
+    console.log(`Component: ${component}`);
+    console.log(`Operation: ${operation}`);
+    console.log("Temporary data (will be replaced by server response):", tempData);
     console.groupEnd();
   }
 }

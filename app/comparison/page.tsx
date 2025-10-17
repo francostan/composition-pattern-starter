@@ -1,680 +1,1101 @@
-"use client";
-
-import { ArrowLeft, Check, X } from "lucide-react";
 import Link from "next/link";
-import { CodeBlock } from "@/components/code-block";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ComparisonPage() {
-  const beforeCode = `// Traditional approach - prop drilling nightmare
-interface MessageInputProps {
-  value: string
-  onChange: (value: string) => void
-  onSubmit: () => void
-  maxLength: number
-  isSubmitting: boolean
-  attachments: File[]
-  onAddAttachment: (file: File) => void
-  onRemoveAttachment: (index: number) => void
-}
+  return (
+    <main className="min-h-screen px-12 py-24 max-w-6xl mx-auto">
+      <Link
+        href="/"
+        className="inline-block text-sm text-gray-400 hover:text-gray-900 mb-24 transition-colors"
+      >
+        ← Home
+      </Link>
 
-function MessageInput({
-  value,
-  onChange,
-  onSubmit,
+      <h1 className="mb-6">
+        Pattern Comparison
+      </h1>
+      <p className="text-intro text-gray-600 mb-48 max-w-2xl">
+        Understanding how composition patterns simplify component architecture
+      </p>
+
+      {/* Tripartite Structure */}
+      <section className="mb-48">
+        <h2 className="text-4xl font-light mb-12">The Tripartite Structure</h2>
+        
+        <p className="text-gray-600 leading-[1.8] mb-12 max-w-3xl">
+          All our patterns organize context value into three distinct parts. This structure
+          enables clear organization, selective consumption, and advanced optimizations.
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-wider text-gray-400 mb-6">
+              Traditional (Flat Structure)
+            </h3>
+            <pre className="bg-gray-50 border border-gray-100 p-8 overflow-x-auto font-mono text-xs">
+              <code className="text-gray-900 leading-relaxed">{`const value = {
+  count,
+  setCount,
+  inputRef,
+  isValid,
+  submit,
+  formRef,
   maxLength,
-  isSubmitting,
-  attachments,
-  onAddAttachment,
-  onRemoveAttachment,
-}: MessageInputProps) {
-  return (
-    <div>
-      <CharacterCount current={value.length} max={maxLength} />
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={isSubmitting}
-        maxLength={maxLength}
-      />
-      <AttachmentList
-        attachments={attachments}
-        onRemove={onRemoveAttachment}
-      />
-      <AttachButton onAdd={onAddAttachment} />
-      <SendButton onClick={onSubmit} disabled={isSubmitting} />
-    </div>
-  )
-}
+  min,
+  max,
+  // Everything mixed together!
+  // Hard to know what changes
+  // Hard to optimize
+}`}</code>
+            </pre>
+          </div>
 
-// Every child component needs props passed down
-function CharacterCount({ current, max }: { current: number; max: number }) {
-  return <span>{current} / {max}</span>
-}
-
-function SendButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
-  return <button onClick={onClick} disabled={disabled}>Send</button>
-}`;
-
-  const afterCode = `// Composition pattern - clean and flexible
-export const Composer = {
-  Provider: ComposerProvider,
-  Frame: ComposerFrame,
-  Header: ComposerHeader,
-  Input: ComposerInput,
-  Footer: ComposerFooter,
-  AttachButton: ComposerAttachButton,
-  Attachments: ComposerAttachments,
-  SendButton: ComposerSendButton,
-}
-
-// Usage - compose what you need
-<Composer.Provider onSubmit={handleSubmit}>
-  <Composer.Frame>
-    <Composer.Header />
-    <Composer.Input placeholder="Type a message…" />
-    <Composer.Attachments />
-    <Composer.Footer>
-      <Composer.AttachButton />
-      <Composer.SendButton />
-    </Composer.Footer>
-  </Composer.Frame>
-</Composer.Provider>
-
-// Each component gets what it needs from context
-function ComposerHeader() {
-  const { state, meta } = useComposer()
-  return <span>{state.input.length} / {meta.maxLength}</span>
-}
-
-function ComposerSendButton() {
-  const { state, actions } = useComposer()
-  return (
-    <button onClick={actions.submit} disabled={state.isSubmitting}>
-      Send
-    </button>
-  )
-}`;
-
-  const contextCode = `// Context organized as state/actions/meta
-const value = {
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Tripartite (Organized Structure)
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`const value = {
   state: {
-    input: "",
-    attachments: [],
-    isSubmitting: false,
+    // Mutable data
+    count: 0,
+    isValid: true
   },
   actions: {
-    update: (updater) => { /* ... */ },
-    submit: async () => { /* ... */ },
-    addAttachment: (file) => { /* ... */ },
-    removeAttachment: (index) => { /* ... */ },
+    // Functions (compiler-stable)
+    setCount: () => {},
+    submit: () => {}
   },
   meta: {
-    inputRef: useRef<HTMLTextAreaElement>(null),
-    maxLength: 5000,
-    allowedFileTypes: ["image/*", "application/pdf"],
-  },
-}
-
-// React Compiler optimizes automatically
-// No useCallback, useMemo, or React.memo needed!`;
-
-  return (
-    <main className="container mx-auto max-w-6xl px-6 py-12">
-      <Button asChild variant="ghost" className="mb-8">
-        <Link href="/">
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
-        </Link>
-      </Button>
-
-      <div className="mb-16 space-y-4">
-        <h1 className="text-6xl font-bold tracking-tight">Before vs After</h1>
-        <p className="text-xl text-muted-foreground max-w-3xl">
-          See how the composition pattern eliminates prop drilling and creates
-          cleaner, more maintainable code.
-        </p>
-      </div>
-
-      <Tabs defaultValue="comparison" className="space-y-8">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5">
-          <TabsTrigger value="comparison">Composer</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="lego">LEGO Blocks</TabsTrigger>
-          <TabsTrigger value="context">Context</TabsTrigger>
-          <TabsTrigger value="benefits">Benefits</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="comparison" className="space-y-8">
-          <div className="grid lg:grid-cols-2 gap-8">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2 mb-2">
-                  <X className="h-5 w-5 text-destructive" />
-                  <CardTitle>Before: Prop Drilling</CardTitle>
-                </div>
-                <CardDescription>
-                  Every prop passed down through multiple levels. Hard to
-                  maintain and refactor.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CodeBlock code={beforeCode} />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2 mb-2">
-                  <Check className="h-5 w-5 text-green-600" />
-                  <CardTitle>After: Composition Pattern</CardTitle>
-                </div>
-                <CardDescription>
-                  Components compose flexibly. Each gets what it needs from
-                  context. Clean and maintainable.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CodeBlock code={afterCode} />
-              </CardContent>
-            </Card>
+    // Constants & refs (stable)
+    inputRef,
+    formRef,
+    maxLength,
+    min,
+    max
+  }
+}`}</code>
+            </pre>
           </div>
-        </TabsContent>
+        </div>
 
-        <TabsContent value="settings" className="space-y-8">
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-3xl font-bold mb-2">
-                Settings Dialog Evolution
-              </h2>
-              <p className="text-muted-foreground">
-                From monolithic component to true LEGO blocks
-              </p>
+        <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 mb-8">
+          <h4 className="font-medium mb-3">Why This Structure Matters:</h4>
+          <ul className="space-y-2 text-sm text-neutral-700">
+            <li>🎯 <strong>Clear organization</strong> — Know exactly where everything belongs</li>
+            <li>🎯 <strong>Selective consumption</strong> — Components take only what they need</li>
+            <li>🎯 <strong>Optimization</strong> — Enables advanced patterns like split contexts</li>
+            <li>🎯 <strong>Self-documenting</strong> — Structure reveals intent at a glance</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Counter Pattern */}
+      <section className="mb-48">
+        <h2 className="text-4xl font-light mb-6">Counter</h2>
+
+        <div className="mb-12 space-y-6">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Problem
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Traditional approach forces all logic into a single component. If
+              you want to reuse just the buttons or just the display, you
+              can't—they're tightly coupled. Every piece of state must be passed
+              as props.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Solution
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Composition splits functionality into independent blocks. Each
+              block connects directly to shared state through context. No props
+              needed. Use only what you need.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              How It Works
+            </h3>
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+              <pre className="text-xs font-mono text-neutral-700 leading-relaxed">
+                {`1. Provider creates React Context
+   └─ Holds state: { count: 0 }
+
+2. Display component
+   └─ useContext(CounterContext)
+   └─ Reads: count
+   └─ Renders: <div>{count}</div>
+
+3. Increment button
+   └─ useContext(CounterContext)
+   └─ Calls: setCount(count + 1)
+
+4. All blocks see same state
+   └─ Context automatically syncs
+   └─ No props drilling needed`}
+              </pre>
             </div>
+          </div>
+        </div>
 
-            <div className="grid lg:grid-cols-2 gap-8">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <X className="h-5 w-5 text-destructive" />
-                    <CardTitle>Before: Monolithic</CardTitle>
-                  </div>
-                  <CardDescription>
-                    Everything hardcoded, no flexibility
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <CodeBlock
-                    code={`// Old approach - everything in one component
-<Settings.Content />
-
-// Inside: ALL fields are hardcoded
-function SettingsContent() {
-  return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Settings</DialogTitle>
-        <DialogDescription>...</DialogDescription>
-      </DialogHeader>
-      
-      {/* Hardcoded username field */}
-      <Input id="username" ... />
-      
-      {/* Hardcoded email field */}
-      <Input id="email" ... />
-      
-      {/* Hardcoded toggles */}
-      <Switch id="notifications" ... />
-      <Switch id="darkMode" ... />
-      
-      {/* Hardcoded buttons */}
-      <Button>Reset</Button>
-      <Button>Save</Button>
-    </DialogContent>
-  )
-}
-
-// ❌ Can't customize layout
-// ❌ Can't add/remove fields
-// ❌ Can't reuse parts
-// ❌ Locked into one design`}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Check className="h-5 w-5 text-green-600" />
-                    <CardTitle>After: LEGO Blocks</CardTitle>
-                  </div>
-                  <CardDescription>
-                    Compose freely, use what you need
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <CodeBlock
-                    code={`// New approach - compose what you need
-<Settings.Content>
-  <Settings.Header 
-    title="Settings" 
-    description="..." 
-  />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Traditional Approach
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`function Counter() {
+  const [count, setCount] = useState(0);
   
-  <Settings.Body>
-    <Settings.Section title="Account">
-      <Settings.TextField name="username" label="Username" />
-      <Settings.TextField name="email" label="Email" />
-    </Settings.Section>
+  // Everything in one place
+  // Hard to split up
+  // Can't reuse parts
+  
+  return (
+    <div>
+      <div>Count: {count}</div>
+      <button onClick={() => 
+        setCount(count - 1)
+      }>
+        -
+      </button>
+      <button onClick={() => 
+        setCount(count + 1)
+      }>
+        +
+      </button>
+      <button onClick={() => 
+        setCount(0)
+      }>
+        Reset
+      </button>
+    </div>
+  );
+}`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Composition Pattern
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`<Counter.Provider>
+  <Counter.Display />
+  <Counter.Decrement />
+  <Counter.Increment />
+  <Counter.Reset />
+</Counter.Provider>
+
+// Each block is separate file
+// Mix and match freely
+// Reuse anywhere
+
+// Want only display + increment?
+<Counter.Provider>
+  <Counter.Display />
+  <Counter.Increment />
+</Counter.Provider>
+
+// Context handles everything
+// No props needed`}</code>
+            </pre>
+          </div>
+        </div>
+
+        <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+          <p className="text-sm text-neutral-700">
+            <strong className="font-medium">Key Insight:</strong> Context
+            eliminates prop drilling. Every block connects directly to shared
+            state. Add, remove, or rearrange blocks freely.
+          </p>
+        </div>
+      </section>
+
+      {/* Settings Dialog Pattern */}
+      <section className="mb-48">
+        <h2 className="text-4xl font-light mb-6">Settings Dialog</h2>
+
+        <div className="mb-12 space-y-6">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Problem
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Traditional dialogs require 10+ props: isOpen, onClose, title,
+              tabs, content, onSave, etc. Every piece must be threaded through.
+              Adding new features means updating the props interface.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Solution
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Composition treats dialog parts as LEGO blocks. The Provider
+              manages state. Each block (Trigger, Header, Content, Footer)
+              connects independently via context.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              How It Works
+            </h3>
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+              <pre className="text-xs font-mono text-neutral-700 leading-relaxed">
+                {`1. Provider creates context
+   └─ State: { isOpen: false, setIsOpen, values, etc }
+
+2. Trigger component
+   └─ useContext(SettingsContext)
+   └─ onClick: setIsOpen(true)
+
+3. Dialog component
+   └─ useContext(SettingsContext)
+   └─ Reads: isOpen
+   └─ Renders when isOpen === true
+
+4. SaveButton component
+   └─ useContext(SettingsContext)
+   └─ Calls: handleSave(), setIsOpen(false)
+
+5. All blocks share same context
+   └─ No props between them
+   └─ Independent yet coordinated`}
+              </pre>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Traditional Approach
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`function SettingsDialog({ 
+  isOpen,
+  onClose,
+  title,
+  description,
+  tabs,
+  activeTab,
+  onTabChange,
+  onSave,
+  onReset,
+  values,
+  onChange,
+  // ... 10+ more props
+}) {
+  // Props drilling nightmare
+  // Hard to extend
+  // Tightly coupled
+  
+  return (
+    <Dialog 
+      open={isOpen} 
+      onOpenChange={onClose}
+    >
+      <DialogContent>
+        <DialogTitle>
+          {title}
+        </DialogTitle>
+        <Tabs 
+          value={activeTab}
+          onValueChange={onTabChange}
+        >
+          {tabs.map(tab => ...)}
+        </Tabs>
+        <Button onClick={onSave}>
+          Save
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+}`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Composition Pattern
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`<Settings.Provider>
+  <Settings.Dialog>
+    <Settings.Trigger>
+      <Button>Settings</Button>
+    </Settings.Trigger>
     
-    <Settings.Section title="Preferences">
-      <Settings.Toggle name="notifications" label="..." />
-      <Settings.Toggle name="darkMode" label="..." />
-    </Settings.Section>
-  </Settings.Body>
-  
-  <Settings.Footer>
-    <Settings.ResetButton />
-    <Settings.SaveButton />
-  </Settings.Footer>
-</Settings.Content>
+    <Settings.Header 
+      title="Settings"
+      description="Preferences"
+    />
+    
+    <Settings.Content>
+      {/* Your form */}
+    </Settings.Content>
+    
+    <Settings.Footer>
+      <Settings.ResetButton />
+      <Settings.SaveButton />
+    </Settings.Footer>
+  </Settings.Dialog>
+</Settings.Provider>
 
-// ✅ Full control over layout
-// ✅ Add/remove any field
-// ✅ Reuse individual pieces
-// ✅ Build anything you want`}
-                  />
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Three Different Uses, Same Components</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div className="space-y-2 p-4 border rounded">
-                    <h4 className="font-semibold text-sm">
-                      Full Settings Dialog
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      All fields, sections, dialog wrapper
-                    </p>
-                    <div className="bg-muted/30 p-3 rounded text-xs font-mono">
-                      {"<Settings.Dialog>"}
-                      <br />
-                      {"  <Settings.Content>"}
-                      <br />
-                      {"    <Settings.Header />"}
-                      <br />
-                      {"    <Settings.Body>..."}
-                      <br />
-                      {"    <Settings.Footer />"}
-                      <br />
-                      {"  </Settings.Content>"}
-                      <br />
-                      {"</Settings.Dialog>"}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 p-4 border rounded">
-                    <h4 className="font-semibold text-sm">Profile Editor</h4>
-                    <p className="text-xs text-muted-foreground">
-                      Just 2 fields, custom button
-                    </p>
-                    <div className="bg-muted/30 p-3 rounded text-xs font-mono">
-                      {"<Settings.Content>"}
-                      <br />
-                      {"  <Settings.Body>"}
-                      <br />
-                      {'    <TextField name="name" />'}
-                      <br />
-                      {'    <TextField name="bio" />'}
-                      <br />
-                      {"  </Settings.Body>"}
-                      <br />
-                      {"  <Footer>"}
-                      <br />
-                      {"    <SaveButton>Update</...>"}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 p-4 border rounded">
-                    <h4 className="font-semibold text-sm">
-                      Inline Preferences
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      No dialog, just toggles
-                    </p>
-                    <div className="bg-muted/30 p-3 rounded text-xs font-mono">
-                      {"<Settings.Body>"}
-                      <br />
-                      {'  <Toggle name="email" />'}
-                      <br />
-                      {'  <Toggle name="push" />'}
-                      <br />
-                      {'  <Toggle name="digest" />'}
-                      <br />
-                      {"</Settings.Body>"}
-                      <br />
-                      {"<SaveButton />"}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+// No props between blocks
+// Context manages everything
+// Easy to customize
+// Add/remove blocks freely`}</code>
+            </pre>
           </div>
-        </TabsContent>
+        </div>
 
-        <TabsContent value="lego" className="space-y-8">
-          <div className="space-y-6">
-            <div className="text-center mb-8">
-              <h2 className="text-4xl font-bold mb-3">The LEGO Philosophy</h2>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Build anything by combining small, focused components. Each
-                piece does one thing well.
-              </p>
-            </div>
+        <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+          <p className="text-sm text-neutral-700">
+            <strong className="font-medium">Key Insight:</strong> Complex UIs
+            become simple. No props interface to maintain. Each block is
+            independent yet coordinated through context.
+          </p>
+        </div>
+      </section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl">How LEGO Blocks Work</CardTitle>
-                <CardDescription>
-                  Small components that connect through shared context
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="text-center space-y-3">
-                    <div className="text-4xl">🧱</div>
-                    <h3 className="font-semibold">Small & Focused</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Each component has one clear purpose
-                    </p>
-                  </div>
-                  <div className="text-center space-y-3">
-                    <div className="text-4xl">🔗</div>
-                    <h3 className="font-semibold">Connected</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Share state through context, not props
-                    </p>
-                  </div>
-                  <div className="text-center space-y-3">
-                    <div className="text-4xl">♻️</div>
-                    <h3 className="font-semibold">Reusable</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Use the same blocks in different combinations
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+      {/* Data Table Pattern */}
+      <section className="mb-48">
+        <h2 className="text-4xl font-light mb-6">Data Table</h2>
 
-            <div className="grid lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Example: Build a Todo App</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CodeBlock
-                    code={`// Start with Provider (the base)
-<Todo.Provider>
-  
-  {/* Add input block */}
-  <Todo.Input placeholder="Add task..." />
-  
-  {/* Add list block */}
-  <Todo.List>
-    <Todo.Item />
-  </Todo.List>
-  
-  {/* Add footer block */}
-  <Todo.Footer>
-    <Todo.ClearButton />
-    <Todo.Counter />
-  </Todo.Footer>
-  
-</Todo.Provider>
-
-// Each piece is independent
-// Remove any block, add new ones
-// Rearrange however you want`}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Example: Build a Search</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CodeBlock
-                    code={`// Same pattern, different purpose
-<Search.Provider>
-  
-  {/* Input block */}
-  <Search.Input />
-  
-  {/* Optional: Filters block */}
-  <Search.Filters>
-    <Search.Filter name="category" />
-    <Search.Filter name="date" />
-  </Search.Filters>
-  
-  {/* Results block */}
-  <Search.Results>
-    <Search.Result />
-  </Search.Results>
-  
-  {/* Pagination block */}
-  <Search.Pagination />
-  
-</Search.Provider>
-
-// Build exactly what you need
-// Nothing more, nothing less`}
-                  />
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl">
-                  The Power of Composition
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-lg">
-                      Traditional Approach
-                    </h3>
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                      <p>→ One large component with all features</p>
-                      <p>→ Props for every possible configuration</p>
-                      <p>→ Hard to add new features</p>
-                      <p>→ Difficult to maintain</p>
-                      <p>→ Can't reuse parts</p>
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-lg">LEGO Approach</h3>
-                    <div className="space-y-2 text-sm text-muted-foreground">
-                      <p>✓ Small components, each with one job</p>
-                      <p>✓ No prop drilling, context connects them</p>
-                      <p>✓ Add features by adding blocks</p>
-                      <p>✓ Easy to understand and change</p>
-                      <p>✓ Reuse any piece anywhere</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="mb-12 space-y-6">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Problem
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Traditional tables need 20+ props for features: sorting,
+              filtering, pagination, selection. You get all features or none.
+              Can't pick and choose. Configuration objects become massive.
+            </p>
           </div>
-        </TabsContent>
 
-        <TabsContent value="context" className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>Context Organization</CardTitle>
-              <CardDescription>
-                The secret to clean composition: organize your context into
-                three clear sections.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <CodeBlock code={contextCode} title="Organized Context Pattern" />
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              The Solution
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Composition makes every feature optional. Want just sorting? Use
+              only SortButton. Need pagination? Add Pagination component.
+              Context handles the complex state management.
+            </p>
+          </div>
 
-              <div className="grid md:grid-cols-3 gap-4 pt-4">
-                <div className="space-y-2">
-                  <h3 className="font-semibold">State</h3>
-                  <p className="text-sm text-muted-foreground">
-                    All component data. Updated via actions.
-                  </p>
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-3">
+              How It Works
+            </h3>
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+              <pre className="text-xs font-mono text-neutral-700 leading-relaxed">
+                {`1. Provider creates context
+   └─ State: {
+       data: [...],
+       sortField: null,
+       sortOrder: 'asc',
+       filterValue: '',
+       currentPage: 1,
+       selectedRows: Set()
+     }
+
+2. Search component
+   └─ useContext(DataTableContext)
+   └─ Updates: filterValue
+   └─ Provider auto-filters data
+
+3. SortButton component
+   └─ useContext(DataTableContext)
+   └─ Updates: sortField, sortOrder
+   └─ Provider auto-sorts data
+
+4. Pagination component
+   └─ useContext(DataTableContext)
+   └─ Reads: currentPage, totalPages
+   └─ Updates: currentPage
+
+5. Content component
+   └─ useContext(DataTableContext)
+   └─ Reads: paginatedData (computed)
+   └─ Renders rows automatically
+
+All blocks independent
+State managed centrally
+Features are optional`}
+              </pre>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Traditional Approach
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`<DataTable
+  data={users}
+  columns={[
+    { key: 'name', sortable: true },
+    { key: 'email', sortable: true },
+  ]}
+  sortable={true}
+  filterable={true}
+  searchable={true}
+  paginated={true}
+  pageSize={10}
+  selectable={true}
+  onSort={handleSort}
+  onFilter={handleFilter}
+  onSearch={handleSearch}
+  onPageChange={handlePage}
+  onSelect={handleSelect}
+  sortField="name"
+  sortOrder="asc"
+  searchValue=""
+  filterValue=""
+  currentPage={1}
+  selectedRows={[]}
+  // ... 20+ props
+/>
+
+// All features bundled
+// Can't pick and choose
+// Configuration nightmare`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Composition Pattern
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`<DataTable.Provider data={users}>
+  {/* Use only what you need */}
+  
+  <DataTable.Search />
+  
+  <DataTable.Table>
+    <DataTable.Header>
+      <DataTable.SortButton field="name">
+        Name
+      </DataTable.SortButton>
+      <DataTable.SortButton field="email">
+        Email
+      </DataTable.SortButton>
+    </DataTable.Header>
+    
+    <DataTable.Body>
+      <DataTable.Content>
+        {(row) => (
+          <>
+            <TableCell>{row.name}</TableCell>
+            <TableCell>{row.email}</TableCell>
+          </>
+        )}
+      </DataTable.Content>
+    </DataTable.Body>
+  </DataTable.Table>
+  
+  <DataTable.Pagination />
+</DataTable.Provider>
+
+// Pick exactly what you need
+// No props between blocks
+// Context does the heavy lifting`}</code>
+            </pre>
+          </div>
+        </div>
+
+        <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+          <p className="text-sm text-neutral-700">
+            <strong className="font-medium">Key Insight:</strong> Features
+            become optional building blocks. Context manages complex state. Use
+            Provider.state for computed values (filtered, sorted, paginated
+            data).
+          </p>
+        </div>
+      </section>
+
+      {/* Why This Works */}
+      <section className="mb-32">
+        <h2 className="text-4xl font-light mb-12">Why This Works</h2>
+
+        <div className="space-y-16">
+          <div>
+            <h3 className="text-2xl font-light mb-4">React Context + Hooks</h3>
+            <p className="text-neutral-700 leading-relaxed mb-4">
+              Context provides a way to pass data through the component tree
+              without having to pass props manually at every level.
+            </p>
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6">
+              <pre className="text-xs font-mono text-neutral-700">
+                {`const MyContext = createContext();
+
+function Provider({ children }) {
+  const [state, setState] = useState(initialState);
+  return (
+    <MyContext.Provider value={{ state, setState }}>
+      {children}
+    </MyContext.Provider>
+  );
+}
+
+function AnyChildComponent() {
+  const { state, setState } = useContext(MyContext);
+  // Access state directly, no props needed
+}`}
+              </pre>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-light mb-4">No Props Drilling</h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Traditional: Parent → Child → GrandChild → GreatGrandChild
+              (passing props through every level)
+              <br />
+              Composition: Any component can access context directly, no matter
+              how deep.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-light mb-4">Automatic Optimization</h3>
+            <p className="text-neutral-700 leading-relaxed">
+              React 19's compiler automatically optimizes context subscriptions.
+              Components only re-render when their specific context values
+              change. No manual memo() needed.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-light mb-4">
+              Better Code Organization
+            </h3>
+            <p className="text-neutral-700 leading-relaxed">
+              Each block lives in its own file. Easy to find, test, and
+              maintain. Components stay small and focused. No massive
+              configuration objects.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* React Compiler Optimization */}
+      <section className="mb-32">
+        <h2 className="text-3xl font-light mb-12">React Compiler Optimization</h2>
+
+        <p className="text-neutral-700 leading-relaxed mb-8">
+          React 19's compiler automatically optimizes your code. No more manual memoization!
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              Traditional (Manual Optimization)
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`// Manual memoization everywhere
+const increment = useCallback(() => {
+  setCount(c => c + 1)
+}, [])
+
+const value = useMemo(() => ({
+  state: { count },
+  actions: { increment }
+}), [count, increment])
+
+const Component = memo(() => {
+  // Component logic
+})`}</code>
+            </pre>
+          </div>
+
+          <div>
+            <h3 className="text-xs uppercase tracking-wide text-neutral-500 mb-4">
+              With Compiler (Automatic)
+            </h3>
+            <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+              <code className="text-neutral-800 leading-relaxed">{`// Compiler handles optimization
+const increment = () => {
+  setCount(c => c + 1)  // Stable!
+}
+
+const value = {
+  state: { count },
+  actions: { increment }  // Optimized!
+}
+
+const Component = () => {
+  // Compiler memoizes automatically
+}`}</code>
+            </pre>
+          </div>
+        </div>
+
+        <div className="bg-blue-50 border border-blue-200 rounded-sm p-6 mb-8">
+          <h4 className="font-medium text-blue-900 mb-3">Selective Re-rendering</h4>
+          <p className="text-sm text-blue-800 mb-4">
+            Components only re-render based on what they destructure from context:
+          </p>
+          <div className="space-y-2 text-sm text-blue-800 font-mono">
+            <div>const {"{ state }"} = useCounter() // ✅ Re-renders when state changes</div>
+            <div>const {"{ actions }"} = useCounter() // ✅ Never re-renders (actions stable)</div>
+            <div>const {"{ state, meta }"} = useCounter() // ✅ Re-renders on state OR meta</div>
+          </div>
+        </div>
+
+        <div className="bg-purple-50 border border-purple-200 rounded-sm p-6">
+          <p className="text-sm text-purple-900">
+            <strong>See it in action:</strong> Visit{" "}
+            <Link href="/re-render-demo" className="underline font-medium">
+              /re-render-demo
+            </Link>
+            {" "}for live visualization of selective re-rendering!
+          </p>
+        </div>
+      </section>
+
+      {/* Split Contexts Pattern */}
+      <section className="mb-32">
+        <h2 className="text-3xl font-light mb-12">Advanced: Split Contexts</h2>
+
+        <div className="mb-8">
+          <h3 className="text-xl font-normal mb-4">The Problem with Single Context</h3>
+          <p className="text-neutral-700 leading-relaxed mb-4">
+            Even with React Compiler, when everything is in one context object, the object reference 
+            changes on every render, causing ALL consumers to re-render:
+          </p>
+          <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+            <code className="text-neutral-800 leading-relaxed">{`<Context.Provider value={{ state, actions, meta }}>
+  {/* New object on every render → all consumers re-render */}
+</Context.Provider>`}</code>
+          </pre>
+        </div>
+
+        <div className="mb-8">
+          <h3 className="text-xl font-normal mb-4">The Solution: Separate Contexts</h3>
+          <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 overflow-x-auto text-sm">
+            <code className="text-neutral-800 leading-relaxed">{`<StateContext.Provider value={count}>         {/* Changes */}
+  <ActionsContext.Provider value={actions}>   {/* Stable! */}
+    <MetaContext.Provider value={meta}>       {/* Stable! */}
+      {children}
+    </MetaContext.Provider>
+  </ActionsContext.Provider>
+</StateContext.Provider>
+
+// Components subscribe selectively
+const { reset } = useCounterActions()  // Only ActionsContext
+// → NEVER re-renders when count changes!`}</code>
+          </pre>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-orange-50 border border-orange-200 rounded-sm p-6">
+            <h4 className="font-medium text-orange-900 mb-3">Single Context</h4>
+            <ul className="space-y-2 text-sm text-orange-800">
+              <li>✅ Simpler to implement</li>
+              <li>✅ Good for 95% of cases</li>
+              <li>❌ ALL consumers re-render</li>
+              <li>✅ Compiler makes re-renders cheap</li>
+            </ul>
+          </div>
+          <div className="bg-green-50 border border-green-200 rounded-sm p-6">
+            <h4 className="font-medium text-green-900 mb-3">Split Contexts</h4>
+            <ul className="space-y-2 text-sm text-green-800">
+              <li>✅ True selective re-rendering</li>
+              <li>✅ Components only re-render when needed</li>
+              <li>❌ More complex to implement</li>
+              <li>✅ Use for expensive components</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-6 bg-purple-50 border border-purple-200 rounded-sm p-6">
+          <p className="text-sm text-purple-900">
+            <strong>Compare them live:</strong> Visit{" "}
+            <Link href="/re-render-demo" className="underline font-medium">
+              /re-render-demo
+            </Link>
+            {" "}to see side-by-side comparison with render count badges!
+          </p>
+        </div>
+      </section>
+
+      <section id="architecture" className="scroll-mt-16">
+        <h2 className="text-3xl font-light mb-12">
+          Server vs Client Components
+        </h2>
+
+        <div className="space-y-12">
+          <div>
+            <h3 className="text-xl font-normal mb-4">The Architecture</h3>
+            <p className="text-sm text-neutral-700 leading-relaxed mb-6">
+              Next.js 15 uses React Server Components by default. This means
+              components render on the server unless you add 'use client'.
+              Understanding when to use each is critical for performance.
+            </p>
+
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-8 font-mono text-xs space-y-4">
+              <div>
+                <div className="text-neutral-500 mb-2">
+                  // Server Component (default)
                 </div>
-                <div className="space-y-2">
-                  <h3 className="font-semibold">Actions</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Functions that modify state or trigger effects.
-                  </p>
+                <div className="text-neutral-900">
+                  {"export default async function Page() {"}
                 </div>
-                <div className="space-y-2">
-                  <h3 className="font-semibold">Meta</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Refs, configuration, and non-state data.
-                  </p>
+                <div className="text-neutral-900 ml-4">
+                  {"  const data = await getUsers() // Direct data access"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  return <Counter.Provider data={data} />"}
+                </div>
+                <div className="text-neutral-900">{"}"}</div>
+              </div>
+
+              <div>
+                <div className="text-neutral-500 mb-2">
+                  // Client Component (interactive)
+                </div>
+                <div className="text-neutral-900">{"'use client'"}</div>
+                <div className="text-neutral-900">
+                  {"export function Counter.Provider() {"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  const [count, setCount] = useState(0)"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  return <Context.Provider />"}
+                </div>
+                <div className="text-neutral-900">{"}"}</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">
+              When to Use Server Components
+            </h3>
+            <ul className="space-y-2 text-sm text-neutral-700">
+              <li>• Fetching data from database or API</li>
+              <li>• Accessing backend resources securely</li>
+              <li>
+                • Keeping sensitive information on server (API keys, tokens)
+              </li>
+              <li>
+                • Large dependencies that don't need client-side execution
+              </li>
+              <li>• Static content rendering</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">
+              When to Use Client Components
+            </h3>
+            <ul className="space-y-2 text-sm text-neutral-700">
+              <li>• Adding interactivity (onClick, onChange, onSubmit)</li>
+              <li>
+                • Using state and effects (useState, useReducer, useEffect)
+              </li>
+              <li>• Using browser APIs (localStorage, window, document)</li>
+              <li>• Using custom hooks that depend on state or effects</li>
+              <li>• Using Context for state management</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">
+              Composition Pattern with RSC
+            </h3>
+            <p className="text-sm text-neutral-700 leading-relaxed mb-4">
+              The composition pattern works perfectly with React Server
+              Components. Pages fetch data on the server, then pass it to client
+              components for interactivity:
+            </p>
+
+            <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-8 font-mono text-xs space-y-6">
+              <div>
+                <div className="text-neutral-500 mb-2">
+                  Server Page → Fetches Data
+                </div>
+                <div className="text-neutral-900">
+                  {"export default async function CounterPage() {"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  const initial = await getInitialCount() // Server-only"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  return <Counter.Provider initial={initial} />"}
+                </div>
+                <div className="text-neutral-900">{"}"}</div>
+              </div>
+
+              <div>
+                <div className="text-neutral-500 mb-2">
+                  Client Provider → Manages State
+                </div>
+                <div className="text-neutral-900">{"'use client'"}</div>
+                <div className="text-neutral-900">
+                  {"export function CounterProvider({ initial }) {"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  const [count, setCount] = useState(initial)"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  return <Context.Provider />"}
+                </div>
+                <div className="text-neutral-900">{"}"}</div>
+              </div>
+
+              <div>
+                <div className="text-neutral-500 mb-2">
+                  Consumer Components → Use Context
+                </div>
+                <div className="text-neutral-900">
+                  {"export function CounterDisplay() {"}
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {
+                    "  const { count } = useCounter() // Inherits client boundary"
+                  }
+                </div>
+                <div className="text-neutral-900 ml-4">
+                  {"  return <div>{count}</div>"}
+                </div>
+                <div className="text-neutral-900">{"}"}</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">RSC Boundary Rules</h3>
+            <p className="text-sm text-neutral-700 leading-relaxed mb-4">
+              Understanding what can and can't cross the Server/Client boundary is critical:
+            </p>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <div className="bg-green-50 border border-green-200 rounded-sm p-6">
+                <h4 className="font-medium text-green-900 mb-3">✅ Can Pass</h4>
+                <ul className="space-y-1 text-sm text-green-800">
+                  <li>• Primitive values (string, number, boolean)</li>
+                  <li>• Plain objects and arrays</li>
+                  <li>• Serializable data</li>
+                  <li>• React elements</li>
+                </ul>
+              </div>
+              <div className="bg-red-50 border border-red-200 rounded-sm p-6">
+                <h4 className="font-medium text-red-900 mb-3">❌ Cannot Pass</h4>
+                <ul className="space-y-1 text-sm text-red-800">
+                  <li>• Functions (including render props!)</li>
+                  <li>• Class instances</li>
+                  <li>• Event handlers from server</li>
+                  <li>• Symbols</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <h4 className="text-sm font-medium mb-2">❌ Problem: Render Props</h4>
+                <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <code className="text-neutral-800">{`// app/page.tsx (Server Component)
+export default async function Page() {
+  const users = await getUsers()
+  
+  return (
+    <DataTable.Provider data={users}>
+      <DataTable.Content>
+        {(row) => <TableCell>{row.name}</TableCell>}  // ❌ Function!
+      </DataTable.Content>
+    </DataTable.Provider>
+  )
+}`}</code>
+                </pre>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium mb-2">✅ Solution: Client Wrapper</h4>
+                <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <code className="text-neutral-800">{`// app/page.tsx (Server Component)
+export default async function Page() {
+  const users = await getUsers()
+  return <DataTableClient users={users} />  // ✅ Data only
+}
+
+// app/data-table-client.tsx (Client Component)
+"use client"
+export function DataTableClient({ users }) {
+  return (
+    <DataTable.Provider data={users}>
+      <DataTable.Content>
+        {(row) => <TableCell>{row.name}</TableCell>}  // ✅ In client!
+      </DataTable.Content>
+    </DataTable.Provider>
+  )
+}`}</code>
+                </pre>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-sm p-6">
+                <h4 className="font-medium text-blue-900 mb-2">Standard Pattern</h4>
+                <div className="text-sm text-blue-800 font-mono space-y-1">
+                  <div>Server Component (page.tsx)</div>
+                  <div className="ml-4">↓ fetches data (await getUsers())</div>
+                  <div className="ml-4">↓ passes as props</div>
+                  <div>Client Provider ("use client")</div>
+                  <div className="ml-4">↓ useState(initialData)</div>
+                  <div className="ml-4">↓ exposes via context</div>
+                  <div>LEGO Blocks (consume context)</div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="benefits" className="space-y-8">
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Flexibility</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-muted-foreground">
-                  Compose exactly what you need. Add, remove, or rearrange
-                  components without changing parent logic.
-                </p>
-                <div className="bg-muted/30 p-4 rounded border text-sm font-mono">
-                  {"<Composer.Frame>"}
-                  <br />
-                  {"  <Composer.Input />"}
-                  <br />
-                  {"  {/* Add new components here */}"}
-                  <br />
-                  {"  <Composer.SendButton />"}
-                  <br />
-                  {"</Composer.Frame>"}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>No Prop Drilling</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-muted-foreground">
-                  Components access context directly. No passing props through
-                  multiple levels.
-                </p>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Less boilerplate code</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Easier refactoring</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Better type inference</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Clear Organization</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-muted-foreground">
-                  State, actions, and meta are clearly separated. Easy to
-                  understand and maintain.
-                </p>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Predictable structure</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Self-documenting code</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
-                    <span>Easier onboarding</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Auto-Optimized</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-muted-foreground">
-                  React Compiler handles optimization. No manual useCallback or
-                  useMemo needed.
-                </p>
-                <div className="space-y-2 text-sm">
-                  <Badge variant="outline" className="mr-2">
-                    No useCallback
-                  </Badge>
-                  <Badge variant="outline" className="mr-2">
-                    No useMemo
-                  </Badge>
-                  <Badge variant="outline">No React.memo</Badge>
-                  <p className="pt-2 text-muted-foreground">
-                    Write clean code, compiler optimizes automatically.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            </div>
           </div>
-        </TabsContent>
-      </Tabs>
 
-      <Separator className="my-16" />
+          <div>
+            <h3 className="text-xl font-normal mb-4">Server Actions Integration</h3>
+            <p className="text-sm text-neutral-700 leading-relaxed mb-4">
+              Composition patterns work seamlessly with Server Actions. Two main approaches:
+            </p>
 
-      <div className="text-center space-y-6">
-        <h2 className="text-3xl font-bold">Ready to try it?</h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Explore live examples and see the pattern in action.
-        </p>
-        <Button asChild size="lg">
-          <Link href="/examples">View Live Examples</Link>
-        </Button>
-      </div>
+            <div className="space-y-6">
+              <div>
+                <h4 className="text-sm font-medium mb-2">Method 1: Form Action (Recommended)</h4>
+                <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <code className="text-neutral-800">{`// Provider exposes formAction
+const value = {
+  state,
+  actions: { 
+    submit,
+    formAction  // From useActionState
+  },
+  meta
+}
+
+// Component uses form
+<form action={actions.formAction}>
+  <input name="content" value={state.input} />
+  <button type="submit">Send</button>
+</form>`}</code>
+                </pre>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium mb-2">Method 2: Custom Handler</h4>
+                <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <code className="text-neutral-800">{`// Provider exposes custom submit
+const value = {
+  state,
+  actions: {
+    submit: async () => {
+      await onSubmit(state.input)
+    }
+  },
+  meta
+}
+
+// Component uses onClick
+<button onClick={actions.submit}>Send</button>`}</code>
+                </pre>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium mb-2">Hybrid Approach</h4>
+                <pre className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <code className="text-neutral-800">{`// Support both patterns
+if (actions.formAction) {
+  return (
+    <form action={actions.formAction}>
+      <button type="submit">Send</button>
+    </form>
+  )
+}
+return <button onClick={actions.submit}>Send</button>`}</code>
+                </pre>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">Data Fetching Patterns</h3>
+            <div className="space-y-6">
+              <div>
+                <h4 className="text-sm font-medium mb-2">
+                  ✅ Correct: Server Components fetch directly
+                </h4>
+                <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <div className="text-neutral-900">// app/page.tsx</div>
+                  <div className="text-neutral-900">
+                    const users = await getUsers() // Direct lib/data access
+                  </div>
+                  <div className="text-neutral-900">
+                    return {"<Counter.Provider initialCount={count} />"}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium mb-2">
+                  ❌ Wrong: Server Components calling own API
+                </h4>
+                <div className="bg-neutral-50 border border-neutral-200 rounded-sm p-6 font-mono text-xs">
+                  <div className="text-neutral-900">// app/page.tsx</div>
+                  <div className="text-neutral-900">
+                    // DON'T: Unnecessary HTTP overhead
+                  </div>
+                  <div className="text-neutral-900">
+                    const res = await fetch('http://localhost:3000/api/users')
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-yellow-50 border border-yellow-200 rounded-sm p-6">
+                <p className="text-sm text-yellow-900">
+                  <strong>Note:</strong> Server Components can directly import and call functions from lib/data or lib/db. 
+                  This is faster and more efficient than creating API routes for internal data access.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-normal mb-4">Performance Benefits</h3>
+            <ul className="space-y-2 text-sm text-neutral-700">
+              <li>
+                • <strong>Zero JavaScript</strong> for server components (see
+                /counter: 0 B)
+              </li>
+              <li>
+                • <strong>Faster initial page load</strong> — HTML rendered on
+                server
+              </li>
+              <li>
+                • <strong>Better SEO</strong> — Content available immediately
+              </li>
+              <li>
+                • <strong>Automatic code splitting</strong> — Only client
+                components in bundle
+              </li>
+              <li>
+                • <strong>Streaming</strong> — Progressive rendering with
+                Suspense
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

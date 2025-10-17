@@ -1,203 +1,148 @@
-"use client";
-
-import { ArrowRight, Check, Code2, Layers, Zap } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ConsoleTips } from "@/components/console-tips";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="container mx-auto max-w-5xl px-6 py-20">
-      {/* Hero Section */}
-      <div className="text-center mb-32">
-        <div className="inline-flex items-center gap-2 mb-8">
-          <Badge variant="outline" className="font-normal">
-            Next.js 15
-          </Badge>
-          <Badge variant="outline" className="font-normal">
-            React 19
-          </Badge>
-          <Badge variant="outline" className="font-normal">
-            TypeScript
-          </Badge>
-        </div>
-        <h1 className="text-5xl font-semibold mb-8 tracking-tight leading-tight">
-          Composition Pattern
-          <br />
-          <p className="text-xl font-light mb-8 tracking-tight leading-tight">
-            (Fernando Rojo Talk's Based)
-          </p>
+    <>
+      <ConsoleTips />
+      <main className="min-h-screen px-12 py-32 max-w-4xl mx-auto">
+        <h1 className="text-hero mb-16">
+          Composition Pattern Starter
         </h1>
-        <p className="text-lg font-light text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-          Build flexible, composable React components with shared context like
-          lego blocks.
-          <br />
-          No prop drilling, better organization, automatic optimization.
+
+        <p className="text-intro text-gray-600 mb-8 max-w-2xl">
+          A minimal collection of composable React patterns with Next.js 15
+          Server Components
         </p>
-        <div className="flex gap-3 justify-center">
-          <Button asChild size="lg" className="transition-colors h-11 px-6">
-            <Link href="/examples">
-              View Examples <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="transition-colors h-11 px-6"
+
+        <div className="flex gap-6 mb-48 text-technical text-gray-400">
+          <span>Server Actions</span>
+          <span>useOptimistic</span>
+          <span>Suspense</span>
+        </div>
+
+        <nav className="space-y-32">
+          <section>
+            <h2 className="text-technical text-gray-400 mb-12">
+              Beginner
+            </h2>
+            <div className="space-y-12">
+              <Link href="/counter" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Counter
+                  </span>
+                  <span className="text-technical text-gray-400">
+                    Server Persistence
+                  </span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Simple state management with server actions
+                </p>
+              </Link>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="font-mono text-xs uppercase tracking-wider text-gray-400 mb-12">
+              Intermediate
+            </h2>
+            <div className="space-y-12">
+              <Link href="/composer" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Composer
+                  </span>
+                  <span className="text-technical text-gray-400">useActionState</span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Message composer with draft persistence
+                </p>
+              </Link>
+
+              <Link href="/todo-list" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Todo List
+                  </span>
+                  <span className="text-technical text-gray-400">useOptimistic</span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Instant UI updates with optimistic rendering
+                </p>
+              </Link>
+
+              <Link href="/settings" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Settings
+                  </span>
+                  <span className="text-technical text-gray-400">Form Actions</span>
+                </div>
+                <p className="text-small text-gray-600">
+                  User preferences with server validation
+                </p>
+              </Link>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="font-mono text-xs uppercase tracking-wider text-gray-400 mb-12">
+              Advanced
+            </h2>
+            <div className="space-y-12">
+              <Link href="/re-render-demo" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Re-render Demo
+                  </span>
+                  <span className="text-technical text-gray-400">
+                    Compiler Optimization
+                  </span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Live visualization of React Compiler optimization
+                </p>
+              </Link>
+
+              <Link href="/data-table" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Data Table
+                  </span>
+                  <span className="text-technical text-gray-400">Optimistic CRUD</span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Sortable table with instant updates
+                </p>
+              </Link>
+
+              <Link href="/wizard" className="block group">
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-2xl font-light group-hover:opacity-60 transition-opacity">
+                    Wizard
+                  </span>
+                  <span className="text-technical text-gray-400">
+                    Multi-Step Forms
+                  </span>
+                </div>
+                <p className="text-small text-gray-600">
+                  Complex multi-step flows with progress tracking
+                </p>
+              </Link>
+            </div>
+          </section>
+        </nav>
+
+        <div className="mt-48 pt-12 border-t border-gray-100">
+          <Link
+            href="/comparison"
+            className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <Link href="/comparison">See Comparison</Link>
-          </Button>
+            View Pattern Comparison →
+          </Link>
         </div>
-      </div>
-
-      {/* Features Grid */}
-      <div className="grid md:grid-cols-3 gap-8 mb-32">
-        <div className="group space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/5 transition-colors group-hover:bg-primary/10">
-              <Layers className="h-6 w-6 text-primary" />
-            </div>
-            <h2 className="text-xl font-normal">Composable</h2>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            Components compose flexibly. Mix and match sub-components to create
-            exactly what you need.
-          </p>
-        </div>
-
-        <div className="group space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/5 transition-colors group-hover:bg-primary/10">
-              <Code2 className="h-6 w-6 text-primary" />
-            </div>
-            <h2 className="text-xl font-normal">Clean Architecture</h2>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            Clear separation: state for data, actions for functions, meta for
-            refs and config.
-          </p>
-        </div>
-
-        <div className="group space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/5 transition-colors group-hover:bg-primary/10">
-              <Zap className="h-6 w-6 text-primary" />
-            </div>
-            <h2 className="text-xl font-normal">Auto-Optimized</h2>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            No manual useCallback or useMemo needed. Write clean code, compiler
-            optimizes automatically.
-          </p>
-        </div>
-      </div>
-
-      {/* What's Included */}
-      <div className="mb-32">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-3">What's Included</h2>
-          <p className="text-lg text-muted-foreground">
-            Everything you need to build production-ready components
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-x-16 gap-y-12 max-w-4xl mx-auto">
-          <div className="space-y-6">
-            <h3 className="font-semibold text-lg">Components & Patterns</h3>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  4 Complete Example Components
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  Message Composer with attachments
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  Settings Dialog with form
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  Before/After comparisons
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-6">
-            <h3 className="font-semibold text-lg">Tech Stack</h3>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  17 shadcn/ui components installed
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  React Compiler configured
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">TypeScript ready</span>
-              </li>
-              <li className="flex items-start gap-3 text-muted-foreground">
-                <Check className="h-5 w-5 text-foreground/40 mt-0.5 shrink-0" />
-                <span className="leading-relaxed">
-                  Vercel guidelines compliance
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* Documentation */}
-      <div className="border-t pt-16">
-        <div className="text-center mb-12">
-          <h2 className="text-2xl font-semibold mb-2">Documentation</h2>
-          <p className="text-muted-foreground">
-            Guides and references to get started
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-          <div className="space-y-3 text-center">
-            <h3 className="font-semibold">Pattern Guide</h3>
-            <p className="text-sm text-muted-foreground">docs/Pattern.md</p>
-            <p className="text-sm text-muted-foreground leading-relaxed pt-2">
-              Complete guide to the composition pattern with examples
-            </p>
-          </div>
-
-          <div className="space-y-3 text-center">
-            <h3 className="font-semibold">Vercel Guidelines</h3>
-            <p className="text-sm text-muted-foreground">docs/Rules.md</p>
-            <p className="text-sm text-muted-foreground leading-relaxed pt-2">
-              Best practices for accessibility and performance
-            </p>
-          </div>
-
-          <div className="space-y-3 text-center">
-            <h3 className="font-semibold">Component Templates</h3>
-            <p className="text-sm text-muted-foreground">components/*/</p>
-            <p className="text-sm text-muted-foreground leading-relaxed pt-2">
-              Real implementations to copy and adapt
-            </p>
-          </div>
-        </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

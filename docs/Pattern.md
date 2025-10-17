@@ -417,6 +417,136 @@ View them at `/app/examples/`
 
 ---
 
+## React Compiler Optimization
+
+This project uses React 19's compiler for automatic optimization. **No manual memoization needed!**
+
+### No More useCallback/useMemo
+
+```typescript
+// ❌ Old way (manual optimization)
+const increment = useCallback(() => {
+  setCount(c => c + 1)
+}, [])
+
+const value = useMemo(() => ({
+  state: { count },
+  actions: { increment }
+}), [count, increment])
+
+// ✅ New way (compiler handles it)
+const increment = () => {
+  setCount(c => c + 1)  // Just write normal code!
+}
+
+const value = {
+  state: { count },
+  actions: { increment },
+  meta: { min: 0, max: 100 }
+}
+```
+
+### Selective Re-rendering
+
+Components only re-render based on what they destructure:
+
+```typescript
+// Component A: Only re-renders when state changes
+function DisplayComponent() {
+  const { state } = useCounter()
+  return <div>{state.count}</div>
+}
+
+// Component B: NEVER re-renders (actions are stable)
+function ResetButton() {
+  const { actions } = useCounter()
+  return <button onClick={actions.reset}>Reset</button>
+}
+
+// Component C: Re-renders when state OR meta changes
+function ValidationButton() {
+  const { state, actions, meta } = useCounter()
+  const isMaxed = state.count >= meta.max
+  return <button onClick={actions.increment} disabled={isMaxed}>+</button>
+}
+```
+
+**Key insight:** The compiler tracks dependencies automatically. Components consuming only `actions` never re-render when `state` changes!
+
+### Why Tripartite Structure Matters
+
+The `state/actions/meta` organization enables selective optimization:
+
+```typescript
+const value = {
+  state,      // Mutable data → triggers re-renders
+  actions,    // Functions → compiler-stable, never trigger re-renders  
+  meta        // Constants → stable, never trigger re-renders
+}
+```
+
+**See it in action:** Visit `/re-render-demo` for live visualization.
+
+---
+
+## Server Component Integration (Next.js 15)
+
+Standard pattern for integrating server data with client components:
+
+### Server Component (Fetches Data)
+
+```typescript
+// app/page.tsx (Server Component)
+export default async function Page() {
+  const data = await fetchFromDatabase() // Server-only
+  
+  return (
+    <Pattern.Provider initialData={data}> {/* Pass as prop */}
+      <Pattern.Component />
+    </Pattern.Provider>
+  )
+}
+```
+
+### Client Provider (Receives Prop)
+
+```typescript
+// components/pattern-provider.tsx
+"use client"
+
+interface PatternProviderProps {
+  children: ReactNode
+  initialData?: DataType // From server
+}
+
+export function PatternProvider({ 
+  children,
+  initialData = defaultValue // Simple default
+}: PatternProviderProps) {
+  // Initialize state from prop - no useEffect needed!
+  const [state, setState] = useState(initialData)
+  
+  // Actions (compiler optimizes automatically)
+  const update = (value) => setState(value)
+  
+  // Tripartite structure
+  return (
+    <Context.Provider value={{ state, actions: { update }, meta }}>
+      {children}
+    </Context.Provider>
+  )
+}
+```
+
+**Key points:**
+- ✅ Server Component fetches data
+- ✅ Passes data as prop to Client Provider
+- ✅ Provider initializes state from prop
+- ✅ No bridge abstraction needed
+- ✅ Standard Next.js 15 pattern
+
+---
+
 ## Best Practices
 
 ### ✅ Do
@@ -426,6 +556,8 @@ View them at `/app/examples/`
 - **Export everything**: Consumers choose what to use
 - **Keep components small**: 20-30 lines max
 - **Trust React Compiler**: No manual `useCallback` needed
+- **Selective destructuring**: Only take what you need from context
+- **Direct prop passing**: Pass server data as props, no bridge needed
 
 ### ❌ Don't
 
@@ -433,13 +565,16 @@ View them at `/app/examples/`
 - **Don't add logic to small components**: Keep them simple
 - **Don't forget error handling**: Check if context exists
 - **Don't over-engineer**: Start simple, add complexity only when needed
+- **Don't use useCallback/useMemo**: Let compiler handle it
+- **Don't destructure entire context**: Be selective for optimization
 
 ---
 
 ## Learn More
 
-- **Examples**: Check `/app/examples/` for live demos
+- **Re-render Demo**: Visit `/re-render-demo` for live optimization visualization
+- **Examples**: Check `/app/counter/` and `/app/composer/` for complete patterns
 - **Comparisons**: See `/app/comparison/` for before/after code
-- **Source Code**: Explore `/components/composer/` and `/components/settings-dialog/`
+- **Source Code**: Explore `/components/counter/` and `/components/composer/`
 
 Start building your own patterns today! 🚀
